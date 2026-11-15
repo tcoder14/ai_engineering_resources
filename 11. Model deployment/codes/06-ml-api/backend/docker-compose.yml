@@ -1,0 +1,5 @@
+services:
+  ml-api:
+    build: .
+    ports:
+      - "8021:8000" # your computer's port : container's port

@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Sign Up / Sign In</title>
+  <style>
+    body { font-family: sans-serif; max-width: 360px; margin: 40px auto; }
+    input, button { display: block; width: 100%; margin: 6px 0; padding: 8px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <h2>Sign Up</h2>
+  <form id="signup">
+    <input name="name" placeholder="Name" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <button>Sign Up</button>
+  </form>
+
+  <h2>Sign In</h2>
+  <form id="signin">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <button>Sign In</button>
+  </form>
+
+  <p id="result"></p>
+
+  <script>
+    const API = "http://localhost:8000";
+
+    async function send(event, path) {
+      event.preventDefault(); // stop the browser from reloading the page
+      const data = Object.fromEntries(new FormData(event.target)); // {email: "...", password: "..."}
+
+      const result = document.getElementById("result");
+      try {
+        const response = await fetch(API + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const json = await response.json();
+        // success has "message", errors have "detail" (a list when validation fails, e.g. bad email)
+        result.textContent = json.message ?? (Array.isArray(json.detail) ? json.detail[0].msg : json.detail);
+      } catch {
+        result.textContent = "Cannot reach the API. Is the backend running?";
+      }
+    }
+
+    document.getElementById("signup").onsubmit = (event) => send(event, "/signup");
+    document.getElementById("signin").onsubmit = (event) => send(event, "/signin");
+  </script>
+</body>
+</html>

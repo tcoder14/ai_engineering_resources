@@ -1,0 +1,19 @@
+[project]
+name = "ml-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.162.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+]
+
+# Download the small CPU-only PyTorch (the default one includes GPU code and is several GB)
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

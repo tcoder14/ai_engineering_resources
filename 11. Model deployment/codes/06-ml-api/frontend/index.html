@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Image Classifier</title>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
+    input, button { display: block; width: 100%; margin: 6px 0; padding: 8px; box-sizing: border-box; }
+    img { max-width: 100%; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <h2>Image Classifier</h2>
+  <form id="form">
+    <input type="file" name="file" accept="image/*" required>
+    <img id="preview" hidden>
+    <button>Classify</button>
+  </form>
+  <p id="result"></p>
+
+  <script>
+    const API = "http://localhost:8021";
+    const form = document.getElementById("form");
+    const preview = document.getElementById("preview");
+    const result = document.getElementById("result");
+
+    // Show the chosen image before sending it
+    form.file.onchange = () => {
+      const file = form.file.files[0];
+      preview.hidden = !file;
+      if (file) preview.src = URL.createObjectURL(file);
+      result.textContent = "";
+    };
+
+    // POST /predict with the image as multipart form data
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      result.textContent = "Classifying...";
+      try {
+        const response = await fetch(API + "/predict", { method: "POST", body: new FormData(form) });
+        const json = await response.json();
+        result.textContent = response.ok
+          ? `${json.label} (${Math.round(json.confidence * 100)}% sure)`
+          : json.detail;
+      } catch {
+        result.textContent = "Cannot reach the API. Is the backend running?";
+      }
+    };
+  </script>
+</body>
+</html>
